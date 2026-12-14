@@ -25,7 +25,7 @@ if __name__=='__main__':
     with open('logs/chopin_25_6_2nd/outputscore.txt') as f:
         outputscore=eval(f.read())
 
-    metadata={'tempo':100,'output gain':1,'time reactivity':1,'vel reactivity':0.5}
+    metadata={'tempo':100,'output gain':1.5,'time reactivity':0.5,'vel reactivity':0.00}
     #metadata={'tempo':100,'output gain':1.5,'time reactivity':0.5,'vel reactivity':0.5} #when 1 is output.
 
     print("will listen for input score:",inputscore)
@@ -166,6 +166,8 @@ if __name__=='__main__':
 
     def get_midi_ports():
 #        global midiout,midiin,port_name_in,port_name_out
+        midiin.close_port()
+        midiout.close_port()
         midiin_label.config(text='MIDI IN\n'+str(midiin.get_ports()))
         midiout_label.config(text='MIDI OUT\n'+str(midiout.get_ports()))
         try:
@@ -309,7 +311,7 @@ if __name__=='__main__':
                     outputinterpretation[note['index']]['vel']=note['vel']
                     lastoutput=note
                     pipe.send([True,latest_input_pos,latest_output_pos,None,lastoutput])
-                    #print('playing',note,'delay',note['time']-time.time_ns()/1000000000)
+                    print('playing',note,'delay',note['time']-time.time_ns()/1000000000)
                     #conjecture() # this is if we want self-aware feedback
                 else:
                     remaining_conjectures+=[note]
@@ -328,6 +330,8 @@ if __name__=='__main__':
                 #print('msg is',msg)
                 inputmsg=[msg[0][0], msg[0][1], msg[0][2], time.time_ns()/1000000000]
                 foundmatch=0
+                if inputmsg[2]==0: #for keyboard which outputs noteoff as noteon with velocity 0
+                    inputmsg[0]=128
                 if inputmsg[0]==144:
                     index=min(inputscorepositions.get(latest_input_pos)) #we get all the notes, even if the score_pos is off by a float error, by def of inputscorepositions
                     while index<len(inputinterpretation) and inputinterpretation[index]['score_pos']<nextscoreposition[latest_input_pos]+0.51:
